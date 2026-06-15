@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sikhi Camp Jeopardy!</title>
+<meta name="description" content="A recap Jeopardy game for Sikhi youth camp — Gurus, discipline, Amrit, sangat, seva, and chardikala." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Noto+Sans+Gurmukhi:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#1B0A3D; --bg2:#2A1259; --tile:#2E1366; --tile-hover:#3D1C82;
+    --magenta:#E91E8C; --yellow:#F2F312; --pink:#FF66C4; --ink:#ffffff;
+    --muted:#C9B8F0; --good:#28C76F; --bad:#FF5C7A; --used:#160a30;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:'Poppins',system-ui,sans-serif;
+    background:radial-gradient(1200px 700px at 50% -10%,#3A1A7A 0%,var(--bg) 55%,#120726 100%);
+    color:var(--ink);min-height:100vh;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+  h1{font-weight:800;letter-spacing:.5px;margin:.2em 0;text-align:center;
+     font-size:clamp(28px,5vw,52px);
+     background:linear-gradient(90deg,var(--yellow),var(--pink),var(--magenta));
+     -webkit-background-clip:text;background-clip:text;color:transparent;
+     text-shadow:0 0 30px rgba(233,30,140,.25)}
+  .sub{text-align:center;color:var(--muted);margin:-6px 0 18px;font-size:clamp(13px,2vw,17px)}
+  .btn{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;font-weight:600;
+       font-family:inherit;font-size:15px;transition:.15s transform,.15s box-shadow}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:linear-gradient(90deg,var(--magenta),#B5179E);color:#fff;
+       box-shadow:0 6px 22px rgba(233,30,140,.4)}
+  .btn-yellow{background:var(--yellow);color:#2a1259;box-shadow:0 6px 22px rgba(242,243,18,.3)}
+  .btn-ghost{background:transparent;color:var(--muted);border:1.5px solid #5a3da0}
+  .btn-ghost:hover{color:#fff;border-color:var(--pink)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+
+  /* setup */
+  .card{background:rgba(46,19,102,.55);border:1.5px solid #5a3da0;border-radius:18px;
+        padding:22px;max-width:560px;margin:24px auto;backdrop-filter:blur(4px)}
+  .card h2{margin:.1em 0 .6em;font-weight:700}
+  .teamInput{display:flex;gap:8px;margin:8px 0;align-items:center}
+  .teamInput input{flex:1;padding:11px 13px;border-radius:10px;border:1.5px solid #6b4cc0;
+        background:#1d0f44;color:#fff;font-family:inherit;font-size:15px}
+  .teamInput input:focus{outline:none;border-color:var(--pink)}
+  .hint{color:var(--muted);font-size:13px;text-align:center;margin-top:6px}
+
+  /* scoreboard */
+  .scores{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:6px 0 16px}
+  .team{position:relative;cursor:pointer;min-width:140px;border-radius:14px;padding:10px 14px;
+        background:var(--tile);border:2px solid #5a3da0;text-align:center;transition:.15s}
+  .team:hover{border-color:var(--pink)}
+  .team.active{border-color:var(--yellow);box-shadow:0 0 0 3px rgba(242,243,18,.18)}
+  .team .nm{font-weight:600;font-size:14px;color:var(--pink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+  .team.active .nm{color:var(--yellow)}
+  .team .sc{font-weight:800;font-size:26px;letter-spacing:.5px}
+  .team .turn{position:absolute;top:-9px;left:50%;transform:translateX(-50%);
+        background:var(--yellow);color:#2a1259;font-size:10px;font-weight:700;
+        padding:2px 8px;border-radius:20px;display:none}
+  .team.active .turn{display:block}
+
+  /* board */
+  .board{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  .cat{background:linear-gradient(180deg,#3A1A7A,#2A1259);border:1.5px solid var(--magenta);
+       border-radius:12px;padding:12px 6px;text-align:center;font-weight:700;
+       font-size:clamp(10px,1.25vw,15px);min-height:64px;display:flex;align-items:center;justify-content:center;
+       text-transform:uppercase;letter-spacing:.4px;line-height:1.15}
+  .cell{background:var(--tile);border:1.5px solid #4a2a9e;border-radius:12px;cursor:pointer;
+        min-height:70px;display:flex;align-items:center;justify-content:center;
+        font-weight:800;font-size:clamp(20px,3vw,34px);color:var(--yellow);
+        text-shadow:0 0 16px rgba(242,243,18,.25);transition:.12s}
+  .cell:hover{background:var(--tile-hover);transform:scale(1.03);border-color:var(--pink)}
+  .cell.used{background:var(--used);color:#3a2a66;cursor:default;border-color:#2a1a55;
+        text-shadow:none;transform:none}
+  .cell.used::after{content:"✓";font-size:18px;color:#5a3da0}
+  .cell.used span{display:none}
+
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(8,4,20,.82);backdrop-filter:blur(6px);
+        display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+  .overlay.show{display:flex}
+  .modal{background:linear-gradient(180deg,#2A1259,#1B0A3D);border:2px solid var(--magenta);
+        border-radius:22px;max-width:900px;width:100%;padding:30px 26px;box-shadow:0 20px 80px rgba(0,0,0,.6)}
+  .mcat{text-align:center;color:var(--pink);font-weight:700;text-transform:uppercase;letter-spacing:1px;font-size:15px}
+  .mval{text-align:center;color:var(--yellow);font-weight:800;font-size:40px;margin:2px 0 16px}
+  .clue{text-align:center;font-size:clamp(20px,3.4vw,34px);font-weight:600;line-height:1.35;min-height:120px;
+        display:flex;align-items:center;justify-content:center}
+  .answer{text-align:center;font-size:clamp(18px,2.8vw,28px);font-weight:700;color:var(--good);
+        margin-top:14px;padding-top:14px;border-top:1.5px dashed #5a3da0;display:none}
+  .answer.show{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .award{margin-top:20px;display:none}
+  .award.show{display:block}
+  .award .lbl{text-align:center;color:var(--muted);font-size:13px;margin-bottom:8px}
+  .awardgrid{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .awardteam{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--tile);
+        border:1.5px solid #5a3da0;border-radius:12px;padding:8px 10px;min-width:120px}
+  .awardteam .anm{font-size:13px;font-weight:600;color:var(--pink);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .awardteam .ab{display:flex;gap:6px}
+  .pill{border:0;border-radius:9px;width:42px;height:34px;font-weight:800;font-size:16px;cursor:pointer;font-family:inherit}
+  .pill.plus{background:var(--good);color:#06281a}
+  .pill.minus{background:var(--bad);color:#3a0010}
+
+  /* final jeopardy */
+  .fjwrap{display:none}
+  .fjwrap.show{display:block}
+  .fjteam{display:flex;gap:10px;align-items:center;justify-content:space-between;
+        background:var(--tile);border:1.5px solid #5a3da0;border-radius:12px;padding:10px 14px;margin:8px 0}
+  .fjteam input{width:120px;padding:9px;border-radius:9px;border:1.5px solid #6b4cc0;background:#1d0f44;color:#fff;font-family:inherit;font-size:15px}
+  .fjteam .fjn{font-weight:600;color:var(--pink)}
+  .footer{text-align:center;color:var(--muted);font-size:12px;margin-top:30px;line-height:1.6}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  @media(max-width:560px){
+    .cell{min-height:52px} .cat{min-height:50px}
+    .team{min-width:96px;padding:8px} .team .sc{font-size:20px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Sikhi Camp Jeopardy!</h1>
+  <div class="sub">Day 5 · Recap of the whole week — ਵਾਹਿਗੁਰੂ ਜੀ ਕਾ ਖ਼ਾਲਸਾ, ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫ਼ਤਹਿ</div>
+
+  <!-- SETUP -->
+  <div id="setup" class="card">
+    <h2>Add your teams</h2>
+    <div id="teamInputs"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn btn-ghost" id="addTeam">+ Add team</button>
+      <button class="btn btn-primary" id="startGame">Start game →</button>
+    </div>
+    <p class="hint">2–6 teams. Tip: pick the team that buzzed in, reveal the answer, then award or deduct the points.</p>
+  </div>
+
+  <!-- GAME -->
+  <div id="game" style="display:none">
+    <div class="topbar">
+      <button class="btn btn-ghost" id="finalBtn">★ Final Jeopardy</button>
+      <div class="row">
+        <button class="btn btn-ghost" id="newTeams">New teams</button>
+        <button class="btn btn-ghost" id="resetBoard">Reset board</button>
+      </div>
+    </div>
+    <div class="scores" id="scores"></div>
+    <div class="board" id="board"></div>
+    <p class="footer">
+      Click a team to mark whose turn it is · Click a dollar value to play the clue<br/>
+      All Gurbani &amp; answers verified against Sri Guru Granth Sahib Ji (Ang citations in the slide deck).
+    </p>
+  </div>
+</div>
+
+<!-- CLUE MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="mcat" id="mcat"></div>
+    <div class="mval" id="mval"></div>
+    <div class="clue" id="clueText"></div>
+    <div class="answer" id="answerText"></div>
+
+    <div class="row" id="clueButtons" style="margin-top:22px">
+      <button class="btn btn-yellow" id="revealBtn">Reveal answer</button>
+      <button class="btn btn-ghost" id="closeBtn">Close (no score)</button>
+    </div>
+
+    <div class="award" id="award">
+      <div class="lbl">Award or deduct the value:</div>
+      <div class="awardgrid" id="awardGrid"></div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn btn-primary" id="doneBtn">Done →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL JEOPARDY MODAL -->
+<div class="overlay" id="fjOverlay">
+  <div class="modal">
+    <div class="mcat">Final Jeopardy · Category: Sikhi In My Life</div>
+    <div class="mval" style="font-size:24px">Make your wagers</div>
+
+    <div id="fjWagers" class="fjwrap show"></div>
+    <div class="clue" id="fjClue" style="display:none"></div>
+    <div class="answer" id="fjAnswer"></div>
+    <div id="fjResults" class="fjwrap"></div>
+
+    <div class="row" style="margin-top:22px">
+      <button class="btn btn-yellow" id="fjShowClue">Show clue →</button>
+      <button class="btn btn-yellow" id="fjReveal" style="display:none">Reveal answer</button>
+      <button class="btn btn-primary" id="fjScore" style="display:none">Apply scores →</button>
+      <button class="btn btn-ghost" id="fjClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- Verified game data (mirrors the Day 5 deck) ---------- */
+const CATEGORIES = [
+  {name:"Guru Knows", clues:[
+    {v:100, q:"This Guru founded Sikhi and travelled the world on journeys called Udasis.", a:"Who is Guru Nanak Dev Ji?"},
+    {v:200, q:"This Guru made even Emperor Akbar sit and eat in pangat (langar) before meeting him.", a:"Who is Guru Amar Das Ji?"},
+    {v:300, q:"This Guru compiled the Adi Granth and built Sri Harmandir Sahib.", a:"Who is Guru Arjan Dev Ji?"},
+    {v:400, q:"This Guru gave his life in Delhi so others could practise their faith freely.", a:"Who is Guru Tegh Bahadur Ji?"},
+    {v:500, q:"This Guru created the Khalsa in 1699 and chose the Panj Pyare.", a:"Who is Guru Gobind Singh Ji?"},
+  ]},
+  {name:"Daily Discipline", clues:[
+    {v:100, q:"The daily set of prayers a Sikh reads is called this.", a:"What is Nitnem?"},
+    {v:200, q:"The ambrosial early-morning hours, ideal for simran, are called this.", a:"What is Amritvela?"},
+    {v:300, q:"The evening nitnem bani read at sunset is this.", a:"What is Rehras Sahib?"},
+    {v:400, q:"Remembering Waheguru with each breath is called this.", a:"What is Simran (Naam Simran)?"},
+    {v:500, q:"The bani read just before sleeping at night is this.", a:"What is Kirtan Sohila?"},
+  ]},
+  {name:"Amrit & the Panj", clues:[
+    {v:100, q:"The first five Sikhs who took Amrit are called this.", a:"Who are the Panj Pyare?"},
+    {v:200, q:"This double-edged sword is used to stir the Amrit.", a:"What is the Khanda?"},
+    {v:300, q:"The ceremony where one takes Amrit and joins the Khalsa is called this.", a:"What is Amrit Sanchar (Khande di Pahul)?"},
+    {v:400, q:"The five articles of faith are often called these — they all begin with one Punjabi letter.", a:"What are the Five Ks (Kakaars)?"},
+    {v:500, q:"Mata Sahib Kaur Ji added these sweets to the Amrit, giving the Khalsa sweetness and compassion.", a:"What are Patase (sugar crystals)?"},
+  ]},
+  {name:"Sangat & Seva", clues:[
+    {v:100, q:"Selfless service done without reward is called this.", a:"What is Seva?"},
+    {v:200, q:"The free community kitchen, open to all, is this.", a:"What is Langar?"},
+    {v:300, q:"Our eternal living Guru — the Shabad — is this.", a:"Who is Sri Guru Granth Sahib Ji?"},
+    {v:400, q:"The holy congregation that shapes who we become is called this.", a:"What is Sangat (Sadh Sangat)?"},
+    {v:500, q:"A reading taken from Guru Granth Sahib Ji as guidance for the moment is called this.", a:"What is a Hukamnama?"},
+  ]},
+  {name:"Chardikala Champions", clues:[
+    {v:100, q:"The Sikh spirit of ever-rising optimism is called this.", a:"What is Chardikala?"},
+    {v:200, q:"Guru Gobind Singh Ji's two younger sons, bricked in a wall yet fearless, are called this.", a:"Who are the Chote Sahibzade?"},
+    {v:300, q:"She protected the young Sahibzade in the cold tower, the Thanda Burj.", a:"Who is Mata Gujri Ji?"},
+    {v:400, q:"This phrase means 'Your Will is sweet to me' and anchors us in hard times.", a:"What is 'Tera Bhana Meetha Lage'?"},
+    {v:500, q:"The forty Sikhs who returned to fight for the Guru and were liberated are called this.", a:"Who are the Chali Mukte?"},
+  ]},
+  {name:"Shabad Scramble", clues:[
+    {v:100, q:"Complete the Mool Mantar opening: 'Ik Onkar, ___ ___'.", a:"What is 'Sat(i) Naam'?"},
+    {v:200, q:"Complete: 'Nanak naam ___ ___, tere bhane sarbat da bhala.'", a:"What is 'Chardi Kala'?"},
+    {v:300, q:"The first bani in Guru Granth Sahib Ji, written by Guru Nanak, is called this.", a:"What is Japji Sahib?"},
+    {v:400, q:"Complete the greeting: 'Waheguru Ji Ka Khalsa, ___ ___ ___ ___.'", a:"What is 'Waheguru Ji Ki Fateh'?"},
+    {v:500, q:"The Sikh name for God, meaning 'Wonderful Lord,' repeated in simran.", a:"What is Waheguru?"},
+  ]},
+];
+const FINAL = {
+  q:"This week you were challenged to do one quiet act of it each day — the inner virtue that blossoms outward, the theme of Day 1.",
+  a:"What is Daya (compassion / seva)?"
+};
+const SAVE_KEY = "sikhiJeopardy.v1";
+
+/* ---------- State ---------- */
+let state = load() || { teams:[], active:0, used:[] };
+
+function load(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY)); }catch(e){ return null; } }
+function save(){ localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
+function cellKey(c,i){ return c+"-"+i; }
+
+/* ---------- Setup screen ---------- */
+const teamInputs = document.getElementById('teamInputs');
+function addTeamInput(val=""){
+  if(teamInputs.children.length>=6) return;
+  const d=document.createElement('div'); d.className='teamInput';
+  d.innerHTML=`<input type="text" placeholder="Team name" value="${val.replace(/"/g,'&quot;')}" maxlength="22"/>
+    <button class="btn btn-ghost rm" title="Remove">✕</button>`;
+  d.querySelector('.rm').onclick=()=>{ if(teamInputs.children.length>1) d.remove(); };
+  teamInputs.appendChild(d);
+}
+document.getElementById('addTeam').onclick=()=>addTeamInput();
+document.getElementById('startGame').onclick=()=>{
+  const names=[...teamInputs.querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean);
+  if(names.length<1){ alert("Add at least one team."); return; }
+  state={ teams:names.map(n=>({name:n,score:0})), active:0, used:[] };
+  save(); showGame();
+};
+
+/* ---------- Game render ---------- */
+const $ = id=>document.getElementById(id);
+function showSetup(){
+  $('setup').style.display='block'; $('game').style.display='none';
+  teamInputs.innerHTML='';
+  const seed = (state.teams&&state.teams.length)? state.teams.map(t=>t.name) : ["Team 1","Team 2"];
+  seed.forEach(n=>addTeamInput(n));
+}
+function showGame(){
+  $('setup').style.display='none'; $('game').style.display='block';
+  renderScores(); renderBoard();
+}
+function renderScores(){
+  const el=$('scores'); el.innerHTML='';
+  state.teams.forEach((t,idx)=>{
+    const d=document.createElement('div');
+    d.className='team'+(idx===state.active?' active':'');
+    d.innerHTML=`<div class="turn">● TURN</div><div class="nm">${esc(t.name)}</div><div class="sc">${t.score}</div>`;
+    d.onclick=()=>{ state.active=idx; save(); renderScores(); };
+    el.appendChild(d);
+  });
+}
+function renderBoard(){
+  const b=$('board'); b.innerHTML='';
+  CATEGORIES.forEach(c=>{ const h=document.createElement('div'); h.className='cat'; h.textContent=c.name; b.appendChild(h); });
+  for(let r=0;r<5;r++){
+    CATEGORIES.forEach((c,ci)=>{
+      const clue=c.clues[r]; const key=cellKey(ci,r);
+      const cell=document.createElement('div');
+      const isUsed=state.used.includes(key);
+      cell.className='cell'+(isUsed?' used':'');
+      cell.innerHTML=`<span>$${clue.v}</span>`;
+      if(!isUsed) cell.onclick=()=>openClue(ci,r);
+      b.appendChild(cell);
+    });
+  }
+}
+function esc(s){ return String(s).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+
+/* ---------- Clue modal ---------- */
+let current=null;
+function openClue(ci,r){
+  const c=CATEGORIES[ci], clue=c.clues[r];
+  current={ci,r,key:cellKey(ci,r),v:clue.v};
+  $('mcat').textContent=c.name;
+  $('mval').textContent='$'+clue.v;
+  $('clueText').textContent=clue.q;
+  $('answerText').textContent=clue.a;
+  $('answerText').classList.remove('show');
+  $('award').classList.remove('show');
+  $('clueButtons').style.display='flex';
+  $('revealBtn').style.display='inline-block';
+  $('overlay').classList.add('show');
+}
+$('revealBtn').onclick=()=>{
+  $('answerText').classList.add('show');
+  $('revealBtn').style.display='none';
+  buildAward();
+  $('award').classList.add('show');
+};
+function buildAward(){
+  const g=$('awardGrid'); g.innerHTML='';
+  state.teams.forEach((t,idx)=>{
+    const d=document.createElement('div'); d.className='awardteam';
+    d.innerHTML=`<div class="anm">${esc(t.name)}</div>
+      <div class="ab">
+        <button class="pill plus">+${current.v}</button>
+        <button class="pill minus">−${current.v}</button>
+      </div>`;
+    d.querySelector('.plus').onclick=()=>{ t.score+=current.v; save(); renderScores(); flash(d); };
+    d.querySelector('.minus').onclick=()=>{ t.score-=current.v; save(); renderScores(); flash(d); };
+    g.appendChild(d);
+  });
+}
+function flash(el){ el.style.transform='scale(1.06)'; setTimeout(()=>el.style.transform='',120); }
+function closeClue(markUsed){
+  if(markUsed && current && !state.used.includes(current.key)){ state.used.push(current.key); }
+  save(); $('overlay').classList.remove('show'); current=null; renderBoard();
+  if(state.used.length===30) setTimeout(()=>{ if(confirm("All clues played! Go to Final Jeopardy?")) openFinal(); },250);
+}
+$('doneBtn').onclick=()=>closeClue(true);
+$('closeBtn').onclick=()=>closeClue(true);
+
+/* ---------- Final Jeopardy ---------- */
+function openFinal(){
+  const w=$('fjWagers'); w.innerHTML='';
+  state.teams.forEach((t,idx)=>{
+    const d=document.createElement('div'); d.className='fjteam';
+    d.innerHTML=`<span class="fjn">${esc(t.name)} <small style="color:var(--muted)">(has ${t.score})</small></span>
+      <span>Wager: <input type="number" min="0" max="${Math.max(0,t.score)}" value="0" data-i="${idx}"/></span>`;
+    w.appendChild(d);
+  });
+  $('fjClue').textContent=FINAL.q; $('fjClue').style.display='none';
+  $('fjAnswer').textContent=FINAL.a; $('fjAnswer').classList.remove('show');
+  $('fjResults').innerHTML=''; $('fjResults').classList.remove('show');
+  $('fjWagers').classList.add('show');
+  $('fjShowClue').style.display='inline-block';
+  $('fjReveal').style.display='none'; $('fjScore').style.display='none';
+  $('fjOverlay').classList.add('show');
+}
+$('finalBtn').onclick=openFinal;
+let wagers=[];
+$('fjShowClue').onclick=()=>{
+  wagers=state.teams.map((t,idx)=>{
+    const inp=$('fjWagers').querySelector(`input[data-i="${idx}"]`);
+    let w=parseInt(inp.value)||0; w=Math.max(0,Math.min(w,Math.max(0,t.score))); return w;
+  });
+  $('fjWagers').classList.remove('show');
+  $('fjClue').style.display='flex';
+  $('fjShowClue').style.display='none';
+  $('fjReveal').style.display='inline-block';
+};
+$('fjReveal').onclick=()=>{
+  $('fjAnswer').classList.add('show');
+  const r=$('fjResults'); r.innerHTML='';
+  state.teams.forEach((t,idx)=>{
+    const d=document.createElement('div'); d.className='fjteam';
+    d.innerHTML=`<span class="fjn">${esc(t.name)}</span>
+      <span>
+        <button class="pill plus" data-i="${idx}">+${wagers[idx]}</button>
+        <button class="pill minus" data-i="${idx}" style="margin-left:6px">−${wagers[idx]}</button>
+      </span>`;
+    d.querySelector('.plus').onclick=()=>{ t.score+=wagers[idx]; save(); renderScores(); };
+    d.querySelector('.minus').onclick=()=>{ t.score-=wagers[idx]; save(); renderScores(); };
+    r.appendChild(d);
+  });
+  r.classList.add('show');
+  $('fjReveal').style.display='none';
+  $('fjScore').style.display='inline-block';
+};
+$('fjScore').onclick=()=>{ $('fjOverlay').classList.remove('show'); renderScores(); };
+$('fjClose').onclick=()=>$('fjOverlay').classList.remove('show');
+
+/* ---------- Controls ---------- */
+$('resetBoard').onclick=()=>{ if(confirm("Clear the board and all scores back to 0?")){ state.used=[]; state.teams.forEach(t=>t.score=0); state.active=0; save(); showGame(); } };
+$('newTeams').onclick=()=>{ if(confirm("Start over with new teams? Current scores will be lost.")){ showSetup(); } };
+
+/* keyboard: Esc closes, Space/Enter reveals */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){ if($('overlay').classList.contains('show')) closeClue(true); if($('fjOverlay').classList.contains('show')) $('fjOverlay').classList.remove('show'); }
+  if((e.key===' '||e.key==='Enter') && $('overlay').classList.contains('show') && $('revealBtn').style.display!=='none'){ e.preventDefault(); $('revealBtn').click(); }
+});
+
+/* ---------- Boot ---------- */
+if(state.teams && state.teams.length){ showGame(); } else { showSetup(); }
+</script>
+</body>
+</html>
